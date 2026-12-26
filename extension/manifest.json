@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "CryptoVeil",
+  "version": "2.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkABmTLzq6+pJeNxRd/ET7oTRNHYEhBj2QE03knAfteGNvcxv+YIm7gj485nuQwPNj/3tqqF1m29wyS5lLZ46kThlKltoKRvP+cDBVP8Tc93hNdwVOY7RWbs4VBbMQ9VBRBhFHnT8LA956Uk9/3+W44n+05jzAVjMC12PlG/cmhdLmgvqXFucIX9+C3lvCe1VseV9FTP9QgnA9GU8WXB11lcXORG0XzkcSWHx4VoCW697fQ8hLIIyiG/YbcV0NmQpXhPYxr5MbCu0kCcTky/F66SGDdQmeWAl09Da6PgbPpKnfFe/rNR3Gzg983dfiw9Efw8Lx9ZY8s00Z9dlGDj7BwIDAQAB",
+  "description": "Real-time browser security: trust scoring, sensitive-field masking, Shadow AI detection, privacy-preserving cookie audits, and Native Messaging bridge.",
+  "permissions": [
+    "webNavigation",
+    "webRequest",
+    "cookies",
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab",
+    "notifications",
+    "alarms",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "CryptoVeil Security",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16":  "icons/icon16.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

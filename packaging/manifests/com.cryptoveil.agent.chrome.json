@@ -1,0 +1,9 @@
+{
+  "name": "com.cryptoveil.agent",
+  "description": "CryptoVeil Native Messaging Host for Google Chrome",
+  "path": "C:\\Program Files\\CryptoVeil\\CryptoVeilBrowserHost.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://dhcgmnnjbcoienkjdgfijfdlpipfolco/"
+  ]
+}

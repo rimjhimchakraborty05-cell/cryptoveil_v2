@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoVeil — Endpoint &amp; Browser Security Operations Center</title>
+  <meta name="description"
+    content="CryptoVeil workstation and browser security monitoring with tamper-evident SHA-256 hash chain, Merkle checkpoints, and Ed25519 forensic verification." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/d3.min.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- ── Collapsible Left Sidebar (Single Navigation Menu) ────────────── -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">CryptoVeil</div>
+          <div class="brand-sub">Security Operations</div>
+        </div>
+        <button type="button" class="btn-icon-subtle sidebar-collapse-btn" id="btn-toggle-sidebar"
+          title="Collapse or expand navigation" aria-label="Collapse sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="nav-item active" data-section="overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span class="nav-label">Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-section="browser">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span class="nav-label">Browser Security</span>
+        </button>
+        <button type="button" class="nav-item" data-section="endpoint">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          <span class="nav-label">Endpoint Security</span>
+        </button>
+        <button type="button" class="nav-item" data-section="alerts">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span class="nav-label">Alerts and Events</span>
+        </button>
+        <button type="button" class="nav-item" data-section="forensics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span class="nav-label">Forensic Evidence</span>
+        </button>
+        <button type="button" class="nav-item" data-section="reports">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </button>
+        <button type="button" class="nav-item" data-section="settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="nav-label">Settings &amp; Health</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-host-chip" id="sidebar-host-chip">Host: Unavailable</div>
+      </div>
+    </aside>
+
+    <!-- ── Workspace Column (Topbar + Main View) ───────────────────────── -->
+    <div class="workspace">
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn-icon-subtle mobile-menu-btn" id="btn-mobile-menu"
+            aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 class="section-heading" id="header-section-title">Overview</h1>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill neutral" id="agent-conn-pill" title="Local Endpoint Agent Connection">
+            <span class="status-dot"></span>
+            <span id="agent-conn-text">Agent: Checking</span>
+          </div>
+
+          <div class="status-pill neutral" id="ext-conn-pill" title="Browser Extension Connection">
+            <span class="status-dot"></span>
+            <span id="ext-conn-text">Extension: Checking</span>
+          </div>
+
+          <div class="sync-meta" id="last-sync-text" title="Last successful synchronization">Last sync: Never</div>
+
+          <div class="notif-wrapper">
+            <button type="button" class="btn-icon-subtle notif-btn" id="btn-notifications" aria-label="Notifications"
+              title="Recent Important Notifications">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
+            </button>
+            <div class="notif-popover card" id="notifications-popover" style="display:none;" role="region"
+              aria-label="Recent Notifications">
+              <div class="popover-head">
+                <span>Important Notifications</span>
+                <button type="button" class="btn-text-sm" id="btn-close-notifs">Close</button>
+              </div>
+              <div class="popover-body" id="notif-list">
+                <div class="empty-msg">No unread notifications.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-pill neutral" id="header-binding-chip" title="Current authenticated bridge binding">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span class="user-email" id="header-user-email">Account scope unavailable</span>
+            <span class="role-badge" id="header-user-role">—</span>
+            <button type="button" class="btn btn-secondary btn-xs" id="btn-auth-action" style="margin-left:4px;">Sign
+              In</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Disconnected / Stale Warning Banner -->
+      <div class="stale-banner" id="stale-banner" style="display:none;" role="status">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span id="stale-banner-text">Agent disconnected. Waiting for reconnection.</span>
+        <button type="button" class="btn btn-secondary btn-xs" id="btn-retry-connection" style="margin-left:auto;">Retry</button>
+      </div>
+
+      <div class="content-area">
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 1: OVERVIEW (What needs attention now?)                 -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section active" id="sec-overview">
+          <div class="overview-grid">
+            <!-- Left: Needs investigation (up to 5 unresolved items) -->
+            <article class="card panel-card" id="ov-needs-investigation-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Needs investigation</h2>
+                  <p class="card-desc">Up to 5 open incidents or alerts requiring review (excludes Resolved &amp; False
+                    Positive)</p>
+                </div>
+                <div class="head-controls">
+                  <span class="badge neutral" id="ov-open-count-badge">0 open</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-ov-all-alerts">View all</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="ov-recent-alerts" class="alert-feed-list">
+                  <div class="empty-msg">Checking open investigations…</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right: Monitoring gaps -->
+            <article class="card panel-card" id="ov-gaps-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Monitoring gaps</h2>
+                  <p class="card-desc">Sensor coverage, unpaired browser bridge, or off-host status</p>
+                </div>
+                <span class="badge neutral" id="ov-gaps-badge">Checking…</span>
+              </div>
+              <div class="card-body">
+                <div class="health-list" id="ov-health-list">
+                  <div class="empty-msg">Checking sensor and bridge coverage…</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Recent activity (comparison chart + recent routine observations) -->
+          <article class="card panel-card" style="margin-top: 16px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Recent activity</h2>
+                <p class="card-desc">Browser vs. endpoint telemetry across recent UTC buckets (units: events per bucket)
+                </p>
+              </div>
+              <div class="head-controls">
+                <div class="activity-legend" id="ov-activity-legend">
+                  <span class="legend-item"><i class="swatch browser"></i> Browser</span>
+                  <span class="legend-item"><i class="swatch endpoint"></i> Endpoint</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" id="btn-ov-open-history">All events</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="ov-activity-chart" class="activity-chart-wrap">
+                <div class="empty-msg">No recorded activity available yet.</div>
+              </div>
+              <div class="activity-foot" id="ov-activity-summary">Waiting for recorded events.</div>
+              <div class="ov-obs-list" id="ov-recent-observations" style="margin-top: 12px;"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 2: BROWSER SECURITY                                     -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section" id="sec-browser">
+          <div class="subtab-bar" id="browser-subtabs" role="tablist">
+            <button type="button" class="subtab-btn active" data-subtab="b-overview">Browser Overview</button>
+            <button type="button" class="subtab-btn" data-subtab="b-risk">Website Risk Analysis</button>
+            <button type="button" class="subtab-btn" data-subtab="b-shadowai">Shadow AI Activity</button>
+            <button type="button" class="subtab-btn" data-subtab="b-cookies">Cookie Security</button>
+            <button type="button" class="subtab-btn" data-subtab="b-events">Browser Events</button>
+            <button type="button" class="subtab-btn" data-subtab="b-setup">Extension Setup</button>
+          </div>
+
+          <!-- Subtab: Browser Overview (Single Active Bridge & Scoped Activity) -->
+          <div class="subtab-pane active" id="subtab-b-overview">
+            <!-- ONE compact Current bridge card -->
+            <article class="card panel-card current-bridge-card" id="cur-bridge-card">
+              <div class="bridge-card-top">
+                <div class="bridge-card-title-row">
+                  <h2>Current bridge</h2>
+                  <span class="status-pill neutral" id="cur-bridge-state">Connecting</span>
+                </div>
+                <div class="bridge-identity-row">
+                  <div class="bridge-link-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                  </div>
+                  <div class="bridge-identity-meta">
+                    <div class="bridge-account" id="cur-bridge-account">Account scope unavailable</div>
+                    <div class="bridge-subline" id="cur-bridge-meta">No verified binding · Pair verification required
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-bridge-action"
+                    style="display:none;">Pair this browser</button>
+                </div>
+              </div>
+              <div class="bridge-strip-foot" id="cur-bridge-summary-strip">
+                <span class="badge neutral">This browser only</span>
+                <span class="muted-sm" id="cur-bridge-latest-inline">Account-specific activity unavailable. Pairing
+                  verification required.</span>
+                <span class="muted-sm mono" id="cur-bridge-latest-time">—</span>
+              </div>
+            </article>
+
+            <!-- Directly below: This browser's activity -->
+            <article class="card panel-card" style="margin-top: 16px;">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">This browser's activity</h2>
+                  <p class="card-desc">Scoped solely to the authenticated browser binding above. Device telemetry is
+                    never mixed here.</p>
+                </div>
+                <span class="badge neutral" id="br-conn-badge">Not verified</span>
+              </div>
+              <div class="card-body table-wrap" id="this-browser-activity">
+                <div class="empty-msg">Account-specific activity unavailable. Pairing verification required.</div>
+              </div>
+              <div class="card-foot-muted" id="br-selected-reason" style="display:none;"></div>
+            </article>
+
+            <div class="grid-2" style="margin-top: 16px;">
+              <article class="card panel-card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Latest Website Assessment</h2>
+                    <p class="card-desc">Most recent scoped website risk evaluation</p>
+                  </div>
+                </div>
+                <div class="card-body" id="br-current-site">
+                  <div class="empty-msg">Account-specific activity unavailable. Pairing verification required.</div>
+                </div>
+                <div class="card-foot-muted" id="br-last-event">Last received browser event: None</div>
+              </article>
+
+              <article class="card panel-card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Recent Browser Security Alerts</h2>
+                    <p class="card-desc">Medium/high website risk, Shadow AI, and insecure cookie indicators</p>
+                  </div>
+                </div>
+                <div class="card-body" id="br-recent-alerts">
+                  <div class="empty-msg">Account-specific activity unavailable. Pairing verification required.</div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Subtab: Website Risk Analysis -->
+          <div class="subtab-pane" id="subtab-b-risk">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Website Risk Analysis</h2>
+                  <p class="card-desc">Trust scores range from 0 to 100 — a higher trust score is safer (80–100 Low
+                    Risk, 50–79 Medium Risk, below 50 High Risk).</p>
+                </div>
+                <input type="search" class="input-field input-sm" id="br-risk-search" placeholder="Search domain…" />
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Website Domain</th>
+                      <th>Trust Score</th>
+                      <th>Risk Classification</th>
+                      <th>HTTPS Status</th>
+                      <th>Detection Reasons</th>
+                      <th>Assessment Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="br-risk-tbody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">No website risk records available.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- Subtab: Shadow AI Activity -->
+          <div class="subtab-pane" id="subtab-b-shadowai">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Shadow AI Service Activity</h2>
+                  <p class="card-desc">Observable AI service domains and embedded iframes. Indicators record destination
+                    domains only unless payload evidence is provided by the backend.</p>
+                </div>
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>AI Domain</th>
+                      <th>Detection Mechanism</th>
+                      <th>Security Indicator</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="br-ai-tbody">
+                    <tr>
+                      <td colspan="5" class="empty-cell">No Shadow AI service activity observed.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- Subtab: Cookie Security -->
+          <div class="subtab-pane" id="subtab-b-cookies">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Cookie Security</h2>
+                  <p class="card-desc">Current-site cookie attribute assessment scoped to the active browser pairing.
+                    Values and session identifiers are never collected.</p>
+                </div>
+                <div class="btn-group" id="br-cookie-site-pills"></div>
+              </div>
+              <div class="card-body" id="br-cookie-assessment-root">
+                <div class="empty-msg">Account-specific activity unavailable. Pairing verification required.</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Subtab: Browser Events -->
+          <div class="subtab-pane" id="subtab-b-events">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Browser Telemetry Stream</h2>
+                  <p class="card-desc">Chronological browser observations received over the authenticated bridge</p>
+                </div>
+                <input type="search" class="input-field input-sm" id="br-events-search"
+                  placeholder="Filter by domain or type…" />
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Account / Client</th>
+                      <th>Event Type</th>
+                      <th>Target Domain</th>
+                      <th>Risk</th>
+                      <th>Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="br-events-tbody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">No browser events recorded yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- Subtab: Extension Setup (Guided 5-Step Flow) -->
+          <div class="subtab-pane" id="subtab-b-setup">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Guided Browser Extension Setup</h2>
+                  <p class="card-desc">Follow steps 1–5 to attach and verify the CryptoVeil Manifest V3 extension in
+                    your browser.</p>
+                </div>
+                <span class="badge neutral" id="setup-status-badge">Not Checked</span>
+              </div>
+              <div class="card-body setup-steps">
+                <!-- Step 1 -->
+                <div class="setup-step-box">
+                  <div class="step-num">Step 1</div>
+                  <div class="step-content">
+                    <h3>Select Supported Browser</h3>
+                    <p>Choose which browser you want to monitor. You can also download a pre-configured ZIP archive
+                      containing the extension.</p>
+                    <div class="browser-cards-grid" id="setup-browser-grid">
+                      <div class="empty-msg">Querying installed browsers…</div>
+                    </div>
+                    <div class="step-actions">
+                      <button type="button" class="btn btn-secondary" id="btn-download-ext-zip">Download Extension
+                        Package (.zip)</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="setup-step-box">
+                  <div class="step-num">Step 2</div>
+                  <div class="step-content">
+                    <h3>Locate the Extension Folder</h3>
+                    <p>Use the local <code>extension</code> folder below (or extract the downloaded ZIP package to a
+                      local directory).</p>
+                    <div class="inline-copy-row">
+                      <input type="text" class="input-field mono" id="setup-ext-path" readonly value=""
+                        placeholder="Extension folder path unavailable while agent is offline" />
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-ext-path">Copy Path</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="setup-step-box">
+                  <div class="step-num">Step 3</div>
+                  <div class="step-content">
+                    <h3>Load Unpacked Extension</h3>
+                    <ol class="instruction-list">
+                      <li>Open <code id="setup-ext-url">chrome://extensions</code> in your selected browser.</li>
+                      <li>Enable <strong>Developer mode</strong> in the top-right corner.</li>
+                      <li>Click <strong>Load unpacked</strong> and select the extension folder from Step 2.</li>
+                    </ol>
+                    <div class="step-actions">
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-launch-browser">Launch Browser
+                        Window with Extension</button>
+                      <span class="inline-feedback" id="launch-browser-feedback"></span>
+                    </div>
+                    <p class="field-hint">Note: Launching a browser window does not confirm pairing until the extension
+                      completes Step 5 verification.</p>
+                  </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="setup-step-box">
+                  <div class="step-num">Step 4</div>
+                  <div class="step-content">
+                    <h3>Authenticate Binding (One-Time Challenge)</h3>
+                    <p>Generate a short-lived pairing code here and confirm it in the CryptoVeil extension popup. Store
+                      publication is pending; developer Load Unpacked uses a fixed extension ID without embedding
+                      secrets.</p>
+                    <div class="step-actions">
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-setup-pair">Generate Pairing
+                        Challenge</button>
+                      <span class="inline-feedback" id="setup-pair-note">Click to generate a 120-second one-time pairing
+                        challenge.</span>
+                    </div>
+                    <div id="setup-challenge-box"
+                      style="display:none;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);">
+                      <div><strong>Challenge ID:</strong> <code id="setup-challenge-id">—</code></div>
+                      <div style="margin-top:4px;"><strong>One-Time Code:</strong> <code
+                          id="setup-challenge-code">—</code></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="setup-step-box">
+                  <div class="step-num">Step 5</div>
+                  <div class="step-content">
+                    <h3>Verify Current Binding Status</h3>
+                    <p>Confirm the local agent acknowledges this exact extension binding and liveness is current.</p>
+                    <div class="step-actions">
+                      <button type="button" class="btn btn-primary" id="btn-check-ext-status">Check Connection
+                        Status</button>
+                      <span class="inline-feedback" id="setup-conn-result">Not verified yet.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 3: ENDPOINT SECURITY                                    -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section" id="sec-endpoint">
+          <div class="subtab-bar" id="endpoint-subtabs" role="tablist">
+            <button type="button" class="subtab-btn active" data-subtab="e-process">Process Monitoring</button>
+            <button type="button" class="subtab-btn" data-subtab="e-file">File Activity</button>
+            <button type="button" class="subtab-btn" data-subtab="e-clipboard">Clipboard Monitoring</button>
+            <button type="button" class="subtab-btn" data-subtab="e-network">Network Monitoring</button>
+          </div>
+
+          <!-- A. Process Monitoring -->
+          <div class="subtab-pane active" id="subtab-e-process">
+            <div class="sensor-coverage-strip" id="ep-proc-coverage">Process sensor status pending.</div>
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Active Windows Processes</h2>
+                  <p class="card-desc">Monitored processes, parent lineage, start time, and MITRE behavioral status</p>
+                </div>
+                <div class="head-controls">
+                  <input type="search" class="input-field input-sm" id="proc-search"
+                    placeholder="Search process or PID…" />
+                  <span class="badge neutral" id="proc-count-badge">0 tracked</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-proc-graph">Show Hierarchy
+                    Graph</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-procs">Refresh</button>
+                </div>
+              </div>
+
+              <!-- Expandable Process Hierarchy Graph -->
+              <div class="proc-graph-drawer" id="proc-graph-wrapper" style="display:none;">
+                <div class="proc-graph-grid">
+                  <div class="graph-canvas-wrap">
+                    <div class="graph-toolbar">
+                      <span>Process Ancestry &amp; Lineage Graph</span>
+                      <div class="btn-group">
+                        <button type="button" class="btn btn-secondary btn-xs" id="btn-graph-zoom-in">Zoom +</button>
+                        <button type="button" class="btn btn-secondary btn-xs" id="btn-graph-zoom-out">Zoom −</button>
+                        <button type="button" class="btn btn-secondary btn-xs" id="btn-graph-reset">Reset</button>
+                      </div>
+                    </div>
+                    <div id="process-graph-container" class="d3-graph-box"></div>
+                  </div>
+                  <div class="node-inspector-panel" id="proc-node-inspector">
+                    <h3>Process Details</h3>
+                    <div class="empty-msg">Select a node in the graph or a row in the process table to view parent
+                      lineage and command metadata.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Process Name</th>
+                      <th>PID</th>
+                      <th>Parent Process</th>
+                      <th>Execution Time</th>
+                      <th>Detection Status</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="proc-tbody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">Waiting for process data…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- B. File Activity -->
+          <div class="subtab-pane" id="subtab-e-file">
+            <div class="sensor-coverage-strip" id="ep-file-coverage">Filesystem sensor status pending.</div>
+            <div class="grid-2">
+              <article class="card panel-card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Monitored Directories &amp; Entropy Thresholds</h2>
+                    <p class="card-desc">Paths actively watched by the filesystem entropy sensor</p>
+                  </div>
+                </div>
+                <div class="card-body" id="file-watch-dirs">
+                  <div class="empty-msg">Monitoring status unavailable.</div>
+                </div>
+              </article>
+
+              <article class="card panel-card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Filesystem Sensor Metrics</h2>
+                    <p class="card-desc">Real-time scan statistics and burst window status</p>
+                  </div>
+                </div>
+                <div class="card-body" id="file-sensor-meta">
+                  <div class="empty-msg">Monitoring status unavailable.</div>
+                </div>
+              </article>
+            </div>
+
+            <article class="card panel-card" style="margin-top: 16px;">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Suspicious High-Entropy &amp; Ransomware Burst Activity</h2>
+                  <p class="card-desc">File writes exceeding configured Shannon entropy or rapid-burst thresholds</p>
+                </div>
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>File Path</th>
+                      <th>Entropy</th>
+                      <th>Burst Count</th>
+                      <th>Detection Reason</th>
+                      <th>Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="file-suspicious-tbody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">No suspicious high-entropy or burst file activity detected.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card panel-card" style="margin-top: 16px;">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Ordinary File Activity</h2>
+                  <p class="card-desc">Non-burst filesystem observations within normal entropy limits</p>
+                </div>
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>File Path</th>
+                      <th>Entropy</th>
+                      <th>Operation</th>
+                      <th>Classification</th>
+                    </tr>
+                  </thead>
+                  <tbody id="file-ordinary-tbody">
+                    <tr>
+                      <td colspan="5" class="empty-cell">No ordinary file events captured yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- C. Clipboard Monitoring -->
+          <div class="subtab-pane" id="subtab-e-clipboard">
+            <div class="sensor-coverage-strip" id="ep-clip-coverage">Clipboard sensor status pending.</div>
+            <div class="summary-grid-3">
+              <article class="card summary-card">
+                <div class="summary-label">Clipboard Sensor Status</div>
+                <div class="summary-value" id="clip-sensor-status">Unavailable</div>
+                <div class="summary-sub" id="clip-sensor-mode">Monitoring mode unavailable</div>
+              </article>
+              <article class="card summary-card">
+                <div class="summary-label">Transitions Detected</div>
+                <div class="summary-value" id="clip-changes-count">—</div>
+                <div class="summary-sub">SHA-256 digests only (contents never stored)</div>
+              </article>
+              <article class="card summary-card">
+                <div class="summary-label">Rapid Swap Indicators</div>
+                <div class="summary-value" id="clip-hijacks-count">—</div>
+                <div class="summary-sub">Suspected rapid clipboard replacement</div>
+              </article>
+            </div>
+
+            <article class="card panel-card" style="margin-top: 16px;">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Clipboard Transition &amp; Rapid-Swap History</h2>
+                  <p class="card-desc">Displays metadata, timing deltas, and cryptographic digest status — actual
+                    clipboard text is never displayed.</p>
+                </div>
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Detection Time</th>
+                      <th>Event Type</th>
+                      <th>Indicator / Timing</th>
+                      <th>Metadata (No Raw Content)</th>
+                      <th>Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clip-history-tbody">
+                    <tr>
+                      <td colspan="5" class="empty-cell">No clipboard transitions recorded yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- D. Network Monitoring -->
+          <div class="subtab-pane" id="subtab-e-network">
+            <div class="sensor-coverage-strip" id="ep-net-coverage">Network sensor status pending.</div>
+            <div class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Network Analytics Sensor</h2>
+                  <p class="card-desc">Metadata-only connection tracking, C2 periodicity (CoV), and DGA entropy analysis
+                  </p>
+                </div>
+                <span class="badge neutral" id="net-sensor-status">Unavailable</span>
+              </div>
+              <div class="card-body grid-2">
+                <div>
+                  <h3 class="sub-heading">C2 Beaconing Indicators</h3>
+                  <div id="net-c2-list" class="mini-list">
+                    <div class="empty-msg">No periodic C2 beaconing indicators detected.</div>
+                  </div>
+                </div>
+                <div>
+                  <h3 class="sub-heading">DGA Domain Entropy Alerts</h3>
+                  <div id="net-dga-list" class="mini-list">
+                    <div class="empty-msg">No anomalous DGA domains detected.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <article class="card panel-card" style="margin-top: 16px;">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Observed Network Connections</h2>
+                  <p class="card-desc">Process attribution, remote IP/port metadata, and suspicious indicators</p>
+                </div>
+              </div>
+              <div class="card-body table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Process</th>
+                      <th>PID</th>
+                      <th>Remote IP / Host</th>
+                      <th>Port</th>
+                      <th>Indicator</th>
+                      <th>Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="net-conn-tbody">
+                    <tr>
+                      <td colspan="7" class="empty-cell">No network connection events recorded yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 4: ALERTS AND EVENTS                                    -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section" id="sec-alerts">
+          <div class="subtab-bar" id="alerts-subtabs" role="tablist">
+            <button type="button" class="subtab-btn active" data-alert-tab="investigations">Investigations</button>
+            <button type="button" class="subtab-btn" data-alert-tab="all">All events</button>
+          </div>
+          <article class="card panel-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="alerts-view-title">Investigations</h2>
+                <p class="card-desc" id="alerts-view-desc">Actionable incidents and rule findings requiring analyst
+                  triage, notes, and evidence verification.</p>
+              </div>
+              <div class="head-controls">
+                <button type="button" class="btn btn-primary btn-xs" id="btn-alerts-new-items" style="display:none;">0
+                  new events — Show latest</button>
+                <span class="badge neutral" id="alerts-count-badge">0 events</span>
+              </div>
+            </div>
+
+            <!-- Filter Toolbar -->
+            <div class="filters-grid">
+              <input type="search" class="input-field" id="flt-keyword"
+                placeholder="Keyword, basename, PID, domain, event ID…" />
+              <select class="input-field" id="flt-severity">
+                <option value="all">Severity: All</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="info">Info</option>
+              </select>
+              <select class="input-field" id="flt-source">
+                <option value="all">Source: All</option>
+                <option value="process">Process</option>
+                <option value="filesystem">Filesystem</option>
+                <option value="clipboard">Clipboard</option>
+                <option value="network">Network</option>
+                <option value="browser">Browser</option>
+                <option value="mitre">MITRE Engine</option>
+                <option value="forensics">Forensics</option>
+              </select>
+              <select class="input-field" id="flt-type">
+                <option value="all">Event Type: All</option>
+                <option value="sensor.process">Process Events</option>
+                <option value="sensor.filesystem">Filesystem Entropy</option>
+                <option value="sensor.clipboard">Clipboard Transitions</option>
+                <option value="sensor.network">Network Metadata</option>
+                <option value="engine.mitre">MITRE Alerts</option>
+                <option value="engine.network">C2 / DGA Alerts</option>
+                <option value="browser.telemetry">Browser Telemetry</option>
+              </select>
+              <select class="input-field" id="flt-status">
+                <option value="all">Status: All</option>
+                <option value="open_only">Unresolved Only</option>
+                <option value="New">New</option>
+                <option value="Open">Open</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Resolved">Resolved</option>
+                <option value="False Positive">False Positive</option>
+              </select>
+              <select class="input-field" id="flt-class">
+                <option value="all">Mode: Live &amp; Validation</option>
+                <option value="live">Live Only</option>
+                <option value="validation">Validation Events Only</option>
+                <option value="suspicious">Suspicious / Alerts Only</option>
+                <option value="observation">Routine Observations Only</option>
+              </select>
+              <input type="datetime-local" class="input-field" id="flt-from" title="From date and time" />
+              <input type="datetime-local" class="input-field" id="flt-to" title="To date and time" />
+              <button type="button" class="btn btn-secondary" id="btn-reset-filters">Reset Filters</button>
+            </div>
+            <div class="card-foot-muted" id="alerts-meta-bar">Loaded history limit: up to 150 displayed of 300 buffered
+              records · Local time</div>
+
+            <div class="card-body table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Severity</th>
+                    <th>Event Title</th>
+                    <th>Source</th>
+                    <th>Device</th>
+                    <th>Classification</th>
+                    <th>View Details</th>
+                  </tr>
+                </thead>
+                <tbody id="alerts-tbody">
+                  <tr>
+                    <td colspan="7" class="empty-cell">No security events received yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 5: FORENSIC EVIDENCE                                    -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section" id="sec-forensics">
+          <!-- Evidence Overview & 6 Separate Verification Indicators -->
+          <article class="card panel-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Evidence Overview &amp; Verification Status</h2>
+                <p class="card-desc">Security observations are linked sequentially using cryptographic hashes so
+                  unauthorized deletions or edits can be detected.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="forensic-indicators-grid">
+                <div class="indicator-tile">
+                  <div class="ind-label">SHA-256 Hash Chain</div>
+                  <div class="ind-value"><span class="badge neutral" id="ind-chain">Pending Verification</span></div>
+                  <div class="ind-hint">Confirms event order and detects edits</div>
+                </div>
+                <div class="indicator-tile">
+                  <div class="ind-label">Merkle Root Verification</div>
+                  <div class="ind-value"><span class="badge neutral" id="ind-merkle">Pending Verification</span></div>
+                  <div class="ind-hint">Batch integrity using RFC 6962 trees</div>
+                </div>
+                <div class="indicator-tile">
+                  <div class="ind-label">Ed25519 Signature Verification</div>
+                  <div class="ind-value"><span class="badge neutral" id="ind-sig">Pending Verification</span></div>
+                  <div class="ind-hint">Authenticates checkpoint commitments</div>
+                </div>
+                <div class="indicator-tile">
+                  <div class="ind-label">Previous-Day Evidence Linking</div>
+                  <div class="ind-value"><span class="badge neutral" id="ind-daily">Pending Verification</span></div>
+                  <div class="ind-hint">Continuity across daily evidence seals</div>
+                </div>
+                <div class="indicator-tile">
+                  <div class="ind-label">Evidence Transfer</div>
+                  <div class="ind-value"><span class="badge neutral" id="ind-transfer">Verification Unavailable</span>
+                  </div>
+                  <div class="ind-hint" id="ind-transfer-sub">Local copy alone is not host-independent</div>
+                </div>
+                <div class="indicator-tile">
+                  <div class="ind-label">Last Successful Verification</div>
+                  <div class="ind-value" id="ind-last-verif"
+                    style="font-size:0.9rem;font-weight:600;color:var(--primary);">Not Verified</div>
+                  <div class="ind-hint">Timestamp of latest passed verification</div>
+                </div>
+              </div>
+
+              <!-- Action Controls -->
+              <div class="actions-toolbar" style="margin-top: 16px;">
+                <button type="button" class="btn btn-primary" id="btn-verify-chain">Verify Hash Chain</button>
+                <button type="button" class="btn btn-secondary" id="btn-verify-integrity">Verify Against Reference
+                  Copy</button>
+                <button type="button" class="btn btn-secondary" id="btn-seal-checkpoint" style="display:none;">Seal Merkle Checkpoint</button>
+                <button type="button" class="btn btn-secondary" id="btn-seal-day">Create Daily Evidence Seal</button>
+                <button type="button" class="btn btn-secondary" id="btn-verify-daily">Verify Daily Seals</button>
+                <button type="button" class="btn btn-danger-outline" id="btn-restore-reference"
+                  style="display:none;">Restore Missing/Altered Records</button>
+              </div>
+
+              <!-- Verification Outcome -->
+              <div class="verif-outcome" id="for-verif-result" style="display:none;">
+                <div class="verif-outcome-title" id="for-verif-title">Verification Result</div>
+                <div class="verif-outcome-body" id="for-verif-summary"></div>
+                <div id="for-diff-container" class="table-wrap" style="margin-top: 10px;"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Compact Interactive Merkle Evidence Path Panel -->
+          <article class="card panel-card" id="evidence-path-panel" style="margin-top: 16px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Evidence path</h2>
+                <p class="card-desc">Inspect how an individual audit record is included inside a sealed RFC 6962 Merkle
+                  checkpoint.</p>
+              </div>
+              <div class="head-controls">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-forensics-back"
+                  style="display:none;">Back to Investigation</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="for-incident-leaf-bar" class="for-incident-leaf-bar" style="display:none;margin-bottom:12px;">
+              </div>
+              <div id="merkle-path-root">
+                <div class="empty-msg">Loading evidence path…</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Merkle Checkpoints & Digital Signatures -->
+          <div class="grid-2" style="margin-top: 16px;">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Merkle Checkpoints &amp; Digital Signatures</h2>
+                  <p class="card-desc">Latest sealed batch commitment signed with Ed25519</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="kv-stack">
+                  <div class="kv-item">
+                    <span class="kv-k">Latest Merkle Root</span>
+                    <code class="kv-code" id="for-merkle-root">No evidence available yet</code>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Ed25519 Signature</span>
+                    <code class="kv-code" id="for-ed25519-sig">No signature available yet</code>
+                  </div>
+                </div>
+                <div class="mini-stats-row">
+                  <span>Checkpoints: <strong id="for-checkpoint-count">0</strong></span>
+                  <span>Pending in Batch: <strong id="for-pending-count">0</strong></span>
+                  <span>Daily Seals: <strong id="for-daily-count">0</strong></span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Verify Record Inclusion Proof</h2>
+                  <p class="card-desc">Verify that a specific sequence record belongs to its signed Merkle batch</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="inline-copy-row">
+                  <input type="number" class="input-field" id="proof-seq-input" min="0" value="0"
+                    placeholder="Event sequence #" />
+                  <button type="button" class="btn btn-primary" id="btn-verify-proof">Verify Inclusion Proof</button>
+                </div>
+                <div id="proof-output" class="proof-box" style="display:none;margin-top:12px;"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Event Hash Chain & Daily Evidence Seals -->
+          <div class="grid-2" style="margin-top: 16px;">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Event Hash Chain</h2>
+                  <p class="card-desc">Most recent chained records linked by previous SHA-256 hash</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-chain">Refresh</button>
+              </div>
+              <div class="card-body scroll-box" id="chain-explorer-list">
+                <div class="empty-msg">No evidence available.</div>
+              </div>
+            </article>
+
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Daily Evidence Seals</h2>
+                  <p class="card-desc">End-of-day summaries linking each day to the prior day</p>
+                </div>
+              </div>
+              <div class="card-body scroll-box" id="daily-seals-list">
+                <div class="empty-msg">No daily seals available yet.</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Evidence Destination & Preserved Reference Records -->
+          <article class="card panel-card" style="margin-top: 16px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Evidence Destination &amp; Reference Copy</h2>
+                <p class="card-desc">Compares local records against the configured reference store. Remote off-host
+                  storage is required for true host independence.</p>
+              </div>
+              <div class="head-controls">
+                <span class="badge neutral" id="for-dest-status-badge">Not Checked</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-offhost">Refresh Reference
+                  Copy</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="dest-summary" id="for-dest-details">Storage status unavailable.</div>
+              <div class="table-wrap" style="margin-top: 12px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Seq</th>
+                      <th>Event Type</th>
+                      <th>Target</th>
+                      <th>Score</th>
+                      <th>SHA-256 Leaf</th>
+                      <th>Copy Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="offhost-records-tbody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">No reference evidence records loaded.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 6: REPORTS                                              -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section" id="sec-reports">
+          <div class="grid-reports">
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Report History &amp; Controls</h2>
+                  <p class="card-desc">Select a date or generate an updated daily security and integrity report</p>
+                </div>
+                <div class="head-controls">
+                  <select class="input-field input-sm" id="rep-date-select"></select>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-gen-report">Generate Report</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="loading-row" id="rep-loading" style="display:none;">Generating cryptographic SOC report…
+                </div>
+                <div class="error-banner" id="rep-error" style="display:none;"></div>
+
+                <div class="report-preview-head">
+                  <div>
+                    <h3 id="rep-preview-title">Daily Security Report</h3>
+                    <div class="muted-sm" id="rep-preview-meta">Select or generate a report to inspect statistics.</div>
+                    <div class="muted-sm" id="rep-data-cutoff">Data cutoff: Pending report selection (UTC day boundary)
+                    </div>
+                  </div>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-pdf">Download PDF</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-csv">Download CSV</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-json">Download JSON</button>
+                  </div>
+                </div>
+                <div class="sub-box" id="rep-coverage-gaps" style="margin-top:10px;display:none;"></div>
+
+                <!-- Synchronous Hash Check-up -->
+                <div class="sync-checkup-box">
+                  <div class="sync-head">
+                    <strong>Audit Trail Hash Continuity</strong>
+                    <div class="btn-group">
+                      <span class="badge neutral" id="rep-sync-badge">Pending</span>
+                      <button type="button" class="btn btn-secondary btn-xs" id="btn-recheck-sync">Re-Check</button>
+                    </div>
+                  </div>
+                  <div class="grid-2" style="margin-top: 8px;">
+                    <div class="hash-slot">
+                      <div class="kv-k">Previous Reference / Day Link</div>
+                      <code class="kv-code" id="rep-sync-old">—</code>
+                    </div>
+                    <div class="hash-slot">
+                      <div class="kv-k">Active Local Audit Head</div>
+                      <code class="kv-code" id="rep-sync-new">—</code>
+                    </div>
+                  </div>
+                  <div class="muted-sm" id="rep-sync-meta" style="margin-top: 8px;">No check executed yet.</div>
+                </div>
+
+                <!-- Summary Metrics -->
+                <div class="summary-grid-5" style="margin-top: 14px;">
+                  <div class="metric-mini"><span class="kv-k">Status</span><strong id="rep-overall-status">—</strong>
+                  </div>
+                  <div class="metric-mini"><span class="kv-k">Events Processed</span><strong
+                      id="rep-total-events">—</strong></div>
+                  <div class="metric-mini"><span class="kv-k">Threats Detected</span><strong id="rep-threats">—</strong>
+                  </div>
+                  <div class="metric-mini"><span class="kv-k">Threats Blocked</span><strong id="rep-blocked">—</strong>
+                  </div>
+                  <div class="metric-mini"><span class="kv-k">Forensic Integrity</span><strong
+                      id="rep-integrity">—</strong></div>
+                </div>
+
+                <div class="grid-3" style="margin-top: 14px;">
+                  <div class="sub-box">
+                    <h4>Browser Security</h4>
+                    <ul class="stat-list" id="rep-browser-stats">
+                      <li><span>Sites Analyzed</span><strong>—</strong></li>
+                      <li><span>Suspicious Sites</span><strong>—</strong></li>
+                      <li><span>Blocked Pages</span><strong>—</strong></li>
+                      <li><span>Shadow AI Indicators</span><strong>—</strong></li>
+                      <li><span>Field Protections</span><strong>—</strong></li>
+                    </ul>
+                  </div>
+                  <div class="sub-box">
+                    <h4>Endpoint Security</h4>
+                    <ul class="stat-list" id="rep-endpoint-stats">
+                      <li><span>Suspicious Processes</span><strong>—</strong></li>
+                      <li><span>Clipboard Rapid Swaps</span><strong>—</strong></li>
+                      <li><span>Entropy Burst Anomalies</span><strong>—</strong></li>
+                      <li><span>Anti-Forensic Events</span><strong>—</strong></li>
+                      <li><span>Network Anomalies</span><strong>—</strong></li>
+                    </ul>
+                  </div>
+                  <div class="sub-box">
+                    <h4>Forensic Summary</h4>
+                    <ul class="stat-list" id="rep-forensic-stats">
+                      <li><span>Total Evidence Events</span><strong>—</strong></li>
+                      <li><span>Hash Chain</span><strong>—</strong></li>
+                      <li><span>Merkle Checkpoints</span><strong>—</strong></li>
+                      <li><span>Ed25519 Signatures</span><strong>—</strong></li>
+                      <li><span>Reference Replica</span><strong>—</strong></li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="margin-top: 14px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>MITRE Technique ID</th>
+                        <th>Technique Name</th>
+                        <th>Severity</th>
+                        <th>Detection Time</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-mitre-tbody">
+                      <tr>
+                        <td colspan="4" class="empty-cell">No MITRE detections in selected report.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <article class="card panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Available Report Dates</h2>
+                  <p class="card-desc">Click any archived day to preview</p>
+                </div>
+              </div>
+              <div class="card-body" id="rep-history-list">
+                <div class="empty-msg">No saved reports found.</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECTION 7: SETTINGS AND SYSTEM HEALTH                           -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <section class="view-section" id="sec-settings">
+          <div class="unsaved-banner" id="settings-dirty-banner" style="display:none;">
+            <span>You have unsaved configuration changes. Save or cancel in the modified category below.</span>
+          </div>
+
+          <div class="accordion-stack">
+
+            <!-- 1. General Settings -->
+            <details class="card accordion-card" open>
+              <summary class="accordion-summary">
+                <span>General Settings &amp; Telemetry Export</span>
+                <span class="accordion-sub">User identity, role access, and SIEM evidence export</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="grid-2">
+                  <div class="sub-box">
+                    <h4>Authenticated Scope</h4>
+                    <p class="muted-sm">Session scope is bound server-side. Account switching is disabled inside the
+                      client UI.</p>
+                    <div class="kv-stack" style="margin-top:10px;">
+                      <div class="kv-item"><span class="kv-k">Masked Identity</span><strong id="set-active-user">Account
+                          scope unavailable</strong></div>
+                      <div class="kv-item"><span class="kv-k">Assigned Role</span><strong
+                          id="set-active-role">—</strong></div>
+                    </div>
+                  </div>
+                  <div class="sub-box">
+                    <h4>Export Normalized Security Telemetry</h4>
+                    <p class="muted-sm">Download verified records with detection reasons and analytical limits.</p>
+                    <div class="inline-copy-row" style="margin-top:10px;">
+                      <select class="input-field" id="set-export-format">
+                        <option value="json">Normalized JSON</option>
+                        <option value="cef">ArcSight CEF:0</option>
+                        <option value="syslog">RFC 5424 Syslog</option>
+                      </select>
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-export-telemetry">Download</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- 2. Sensor Configuration -->
+            <details class="card accordion-card">
+              <summary class="accordion-summary">
+                <span>Sensor Configuration</span>
+                <span class="accordion-sub">Entropy thresholds, write-burst limits, and watched directories</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="form-row">
+                  <label for="set-watch-paths">Monitored Directories (semicolon-separated absolute directories)</label>
+                  <input type="text" class="input-field" id="set-watch-paths" value=""
+                    placeholder="C:\Users\analyst\Documents; C:\Users\analyst\Desktop" />
+                </div>
+                <div class="form-row" style="margin-top:10px;">
+                  <label for="set-exclusions">File &amp; Directory Exclusions (semicolon or comma-separated
+                    substrings)</label>
+                  <input type="text" class="input-field" id="set-exclusions" value=""
+                    placeholder=".tmp; .log; node_modules" />
+                </div>
+                <div class="grid-2" style="margin-top:12px;">
+                  <div class="form-row">
+                    <label for="set-entropy-thresh">Shannon Entropy Threshold (5.0 – 8.0 bits/byte)</label>
+                    <input type="number" class="input-field" id="set-entropy-thresh" step="0.1" min="5.0" max="8.0"
+                      value="7.2" />
+                  </div>
+                  <div class="form-row">
+                    <label for="set-burst-thresh">Write-Burst Threshold (2 – 50 events/window)</label>
+                    <input type="number" class="input-field" id="set-burst-thresh" min="2" max="50" value="8" />
+                  </div>
+                </div>
+                <div class="step-actions" style="margin-top:12px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-sensors">Save &amp; Apply Sensor
+                    Configuration</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-sensors">Cancel</button>
+                  <span class="inline-feedback" id="sensor-save-feedback"></span>
+                </div>
+                <div class="muted-sm" id="sensor-effective-readback" style="margin-top:8px;">Effective configuration
+                  pending read-back.</div>
+              </div>
+            </details>
+
+            <!-- 3. Browser Extension Management -->
+            <details class="card accordion-card">
+              <summary class="accordion-summary">
+                <span>Browser Extension Management</span>
+                <span class="accordion-sub">Current verified binding status and setup guidance</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="sub-box" id="set-bridge-summary">
+                  <div class="empty-msg">Account scope unavailable. Use Extension Setup to inspect installed browsers.
+                  </div>
+                </div>
+                <div style="margin-top:10px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-goto-ext-setup">Open Guided Extension
+                    Setup</button>
+                </div>
+              </div>
+            </details>
+
+            <!-- 4. Evidence Storage -->
+            <details class="card accordion-card">
+              <summary class="accordion-summary">
+                <span>Evidence Storage &amp; Reference Copy Destination</span>
+                <span class="accordion-sub">Configure external HTTPS reference store or UNC share for host
+                  independence</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="form-row">
+                  <label for="set-dest-mode">Reference Destination Mode</label>
+                  <select class="input-field" id="set-dest-mode">
+                    <option value="LOCAL_BACKUP">Local Host Folder (Not Host-Independent)</option>
+                    <option value="REMOTE_WEBHOOK">Remote HTTPS Reference Endpoint</option>
+                    <option value="NETWORK_SHARE">Protected Network Share (UNC Path)</option>
+                  </select>
+                </div>
+                <div class="form-row" id="set-remote-url-group" style="display:none;margin-top:10px;">
+                  <label for="set-remote-url">Remote HTTPS Endpoint URL</label>
+                  <input type="url" class="input-field" id="set-remote-url"
+                    placeholder="https://evidence-vault.example.com/api/evidence" />
+                </div>
+                <div class="form-row" id="set-unc-group" style="display:none;margin-top:10px;">
+                  <label for="set-unc-path">Network Share Path (UNC)</label>
+                  <input type="text" class="input-field" id="set-unc-path" placeholder="\\server\cryptoveil_evidence" />
+                </div>
+                <div class="step-actions" style="margin-top:12px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-storage">Save Destination</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-storage">Cancel</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-test-storage">Test Connection</button>
+                  <span class="inline-feedback" id="storage-test-feedback"></span>
+                </div>
+              </div>
+            </details>
+
+            <!-- 5. Detection Rules -->
+            <details class="card accordion-card">
+              <summary class="accordion-summary">
+                <span>Detection Rules</span>
+                <span class="accordion-sub">Manage behavioral MITRE ATT&amp;CK, entropy, network, and browser
+                  rules</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="card-head" style="padding:0 0 12px 0;border:none;">
+                  <div class="subtab-bar" id="rules-category-pills" style="margin:0;">
+                    <button type="button" class="subtab-btn active" data-cat="all">All</button>
+                    <button type="button" class="subtab-btn" data-cat="process">Process</button>
+                    <button type="button" class="subtab-btn" data-cat="entropy">Entropy</button>
+                    <button type="button" class="subtab-btn" data-cat="network">Network</button>
+                    <button type="button" class="subtab-btn" data-cat="browser">Browser</button>
+                  </div>
+                  <div class="head-controls">
+                    <span class="badge neutral" id="rules-admin-badge">Checking role…</span>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-rule">Add Custom Rule</button>
+                  </div>
+                </div>
+                <div id="rules-container">
+                  <div class="empty-msg">Loading rules from backend…</div>
+                </div>
+              </div>
+            </details>
+
+            <!-- 6. Event Bridge and Broker -->
+            <details class="card accordion-card">
+              <summary class="accordion-summary">
+                <span>Event Bridge and Broker Diagnostics</span>
+                <span class="accordion-sub">Named pipe &amp; Native Messaging health, pub/sub channels, and dead-letter
+                  queue</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="grid-2">
+                  <div class="sub-box">
+                    <h4>Named Pipe &amp; Native Bridge Connections</h4>
+                    <div id="diag-bridge-status" class="kv-stack" style="margin-top:8px;">
+                      <div class="empty-msg">Bridge status unavailable.</div>
+                    </div>
+                  </div>
+                  <div class="sub-box">
+                    <h4>Asynchronous Broker Dead Letters</h4>
+                    <div id="diag-dead-letters" style="margin-top:8px;">
+                      <div class="empty-msg">Broker diagnostics unavailable.</div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-bridge"
+                  style="margin-top:10px;">Refresh Bridge Diagnostics</button>
+              </div>
+            </details>
+
+            <!-- 7. System Diagnostics -->
+            <details class="card accordion-card" id="settings-diag-accordion">
+              <summary class="accordion-summary">
+                <span>System Diagnostics</span>
+                <span class="accordion-sub">Build version, UI bundle ID, host network details, and sensor
+                  heartbeats</span>
+              </summary>
+              <div class="accordion-body">
+                <div class="sub-box" id="diag-build-info" style="margin-bottom:12px;">
+                  <strong>Application Version:</strong> <span id="diag-app-version">CryptoVeil v2.0.2</span> ·
+                  <strong>UI Bundle ID:</strong> <code id="diag-ui-bundle">UI-v2-Pipe-Build-2.0.2</code>
+                </div>
+                <div class="grid-2">
+                  <div class="sub-box">
+                    <h4>Host &amp; Network Interfaces</h4>
+                    <div id="diag-net-info" style="margin-top:8px;">
+                      <div class="empty-msg">Monitoring status unavailable.</div>
+                    </div>
+                  </div>
+                  <div class="sub-box">
+                    <h4>Sensor Heartbeat Details</h4>
+                    <div id="diag-sensors-detail" style="margin-top:8px;">
+                      <div class="empty-msg">Monitoring status unavailable.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sub-box" style="margin-top:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <h4>Installed Read-Only Diagnostic (Redacted)</h4>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btn-copy-diag">Copy Redacted Diagnostic</button>
+                  </div>
+                  <pre class="json-code" id="diag-redacted-report" style="margin-top:8px;max-height:220px;">Sign in normally to read authenticated diagnostic metrics.</pre>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-diag"
+                  style="margin-top:10px;">Refresh System Diagnostics</button>
+              </div>
+            </details>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right-Side Event Details Drawer ─────────────────────────────────── -->
+  <div class="drawer-backdrop" id="drawer-backdrop" style="display:none;"></div>
+  <aside class="detail-drawer" id="event-drawer" style="display:none;" aria-label="Event Details">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">Security Observation Details</div>
+        <h2 id="drw-title">Event Details</h2>
+      </div>
+      <button type="button" class="btn-icon-subtle" id="btn-close-drawer" aria-label="Close drawer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-badges" style="justify-content:space-between;align-items:center;">
+        <div class="btn-group">
+          <span class="badge neutral" id="drw-severity">—</span>
+          <span class="badge neutral" id="drw-classification">—</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-xs" id="btn-drw-evidence-path" style="display:none;">View
+          evidence path</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="kv-grid">
+          <div><span class="kv-k">Event ID</span>
+            <div class="kv-v mono" id="drw-event-id">—</div>
+          </div>
+          <div><span class="kv-k">Detection Time</span>
+            <div class="kv-v" id="drw-timestamp">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="kv-k">What happened</div>
+        <p class="drawer-text" id="drw-description">—</p>
+      </div>
+
+      <div class="drawer-section">
+        <div class="kv-k">Why flagged</div>
+        <div class="callout info" id="drw-reason">No specific detection reason supplied.</div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="kv-k">Check next</div>
+        <div class="sub-box" id="drw-next-check">Verify process ancestry, file target, or destination reputation, then
+          inspect supporting evidence records.</div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="kv-k">Chronological Timeline &amp; Supporting Records</div>
+        <div class="sub-box" id="drw-timeline" style="margin-bottom:8px;">—</div>
+        <div class="sub-box" id="drw-evidence">—</div>
+      </div>
+
+      <div class="drawer-section" id="drw-mitre-wrap" style="display:none;">
+        <div class="kv-k">MITRE ATT&amp;CK Mapping</div>
+        <div class="sub-box" id="drw-mitre">Not mapped</div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="kv-k">Detection Limitations</div>
+        <div class="callout warn" id="drw-limits">No limitation notes attached.</div>
+      </div>
+
+      <div class="drawer-section" id="drw-analyst-wrap" style="display:none;">
+        <div class="kv-k">Analyst Investigation &amp; Notes</div>
+        <div class="sub-box">
+          <div class="form-row">
+            <label for="drw-inc-status">Incident Classification</label>
+            <select id="drw-inc-status" class="select-field select-sm">
+              <option value="New">New</option>
+              <option value="Open">Open</option>
+              <option value="Investigating">Investigating</option>
+              <option value="Resolved">Resolved</option>
+              <option value="False Positive">False Positive</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <label for="drw-note-input">Add Investigation Note</label>
+            <textarea id="drw-note-input" class="input-field" rows="2" placeholder="Document corroborating evidence or benign justification..."></textarea>
+          </div>
+          <div class="step-actions" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-xs" id="btn-save-incident-note">Save Assessment</button>
+            <span class="inline-feedback" id="drw-note-feedback"></span>
+          </div>
+          <div id="drw-note-history" class="muted-sm" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+        <div class="drawer-section">
+          <div class="kv-k">Related Events</div>
+          <div id="drw-related" class="related-list">
+            <div class="muted-sm">No related events found in current session buffer.</div>
+          </div>
+        </div>
+
+        <details class="drawer-json-details">
+          <summary>Technical Event JSON</summary>
+          <pre class="json-code" id="drw-json">{}</pre>
+        </details>
+      </div>
+  </aside>
+
+  <!-- ── Modal: Create Custom Detection Rule ─────────────────────────────── -->
+  <div class="modal-overlay" id="add-rule-modal" style="display:none;" role="dialog" aria-modal="true"
+    aria-labelledby="add-rule-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="add-rule-title">Add Custom Detection Rule</h2>
+        <button type="button" class="btn-icon-subtle" id="btn-close-add-rule" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form class="modal-body" id="add-rule-form">
+        <div class="form-row">
+          <label for="rule-name-input">Rule Name</label>
+          <input type="text" class="input-field" id="rule-name-input" required
+            placeholder="e.g. Suspicious Script Interpreter Spawn" />
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-row">
+            <label for="rule-category-select">Category</label>
+            <select class="input-field" id="rule-category-select">
+              <option value="process">Process Activity</option>
+              <option value="entropy">Ransomware &amp; Entropy</option>
+              <option value="network">Network &amp; C2 / DGA</option>
+              <option value="browser">Browser &amp; Shadow AI</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="rule-severity-select">Severity</label>
+            <select class="input-field" id="rule-severity-select">
+              <option value="critical">Critical</option>
+              <option value="high" selected>High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-row">
+            <label for="rule-target-input">Target Process / Domain / Path</label>
+            <input type="text" class="input-field" id="rule-target-input"
+              placeholder="e.g. powershell.exe, api.openai.com" />
+          </div>
+          <div class="form-row">
+            <label for="rule-mitre-input">MITRE Technique ID</label>
+            <input type="text" class="input-field" id="rule-mitre-input" value="T1059.001" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <label for="rule-cmdline-input">Command-Line Regex (Optional)</label>
+          <input type="text" class="input-field mono" id="rule-cmdline-input"
+            placeholder="e.g. (-enc|downloadstring|bypass)" />
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <label for="rule-desc-input">Detection Rationale</label>
+          <input type="text" class="input-field" id="rule-desc-input"
+            placeholder="Why this pattern warrants investigation" />
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <label for="rule-limits-input">Analytical Limits (Optional)</label>
+          <input type="text" class="input-field" id="rule-limits-input"
+            placeholder="Known benign scenarios that could trigger this rule" />
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;">
+            <input type="checkbox" id="rule-validation-input" />
+            <span>Label matches as Validation (keep excluded from production totals)</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-add-rule">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-add-rule">Save Rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Modal: CryptoVeil Sign In / First-Run Setup ─────────────────────── -->
+  <div class="modal-overlay" id="auth-modal" style="display:none;" role="dialog" aria-modal="true"
+    aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="auth-modal-title">Sign In to CryptoVeil</h2>
+        <button type="button" class="btn-icon-subtle" id="btn-close-auth-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form class="modal-body" id="auth-modal-form">
+        <p class="muted-sm" id="auth-modal-desc" style="margin-bottom:10px;">Authenticate with your CryptoVeil local
+          account.</p>
+        <div class="form-row">
+          <label for="auth-username">Account Username / Email</label>
+          <input type="text" class="input-field" id="auth-username" required autocomplete="username"
+            placeholder="Enter account identifier" />
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <label for="auth-password">Passphrase</label>
+          <input type="password" class="input-field" id="auth-password" required autocomplete="current-password"
+            placeholder="Enter passphrase" />
+        </div>
+        <div class="inline-feedback" id="auth-modal-error" style="margin-top:8px;color:var(--critical);"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btn-auth-windows" style="margin-right:auto;">Use Enrolled
+            Windows Identity</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel-auth">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-auth">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Region -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="js/nativeBridge.js"></script>
+  <script src="js/bridgeScope.js"></script>
+  <script src="js/merklePath.js"></script>
+  <script src="js/cookieAssessment.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>
