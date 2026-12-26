@@ -1,168 +1,131 @@
-# CryptoVeil v2
+<p align="center">
+  <img src="./cryptoveil.png" width="104" alt="CryptoVeil shield">
+</p>
 
-**Real-Time Browser and Endpoint Security Framework with Tamper-Evident Forensic Evidence**
+<h1 align="center">CryptoVeil</h1>
 
-> **Research Prototype Scope**: CryptoVeil is a Windows-oriented research prototype that unifies Chrome Manifest V3 browser observations and local OS endpoint telemetry into a shared asynchronous event pipeline (`EventBroker`), preserving records with SHA-256 hash chaining, domain-separated RFC 6962 Merkle trees, and Ed25519 checkpoint commitments. Findings record both detection reasons and analytical limits rather than serving as standalone proof of compromise. Controlled end-to-end measurements of accuracy, latency, and resource use remain future work.
+<p align="center">
+  <strong>Real-time browser and endpoint security for Windows</strong>
+</p>
 
----
+<p align="center">
+  <a href="#investigate-an-alert">Investigate an alert</a> ·
+  <a href="#build-and-install">Build and install</a> ·
+  <a href="#pair-a-browser">Pair a browser</a> ·
+  <a href="#verify-live-events">Verify live events</a> ·
+  <a href="#verify-the-evidence">Verify the evidence</a>
+</p>
 
-## Architecture Overview
+CryptoVeil puts browser warnings, process launches and file changes on one timeline. Analysts can trace an alert back to the events that triggered it, record their assessment and verify the signed evidence later.
 
+**Windows x64** · App **v2.0.2** · Manifest V3 extension **v2.0.0** · [Verification status](#project-status)
+
+## Investigate an alert
+
+**Example:** The extension flags a suspicious site. Four minutes later, Word starts PowerShell on the same PC.
+
+1. **Check the browser signal.** In **Browser Security → Website Risk Analysis**, review the flagged domain and the reasons behind its score.
+2. **Inspect the process.** The [Office child-process rule](process_rules.json) matches `WINWORD.EXE` starting `powershell.exe`. The [MITRE ATT&CK T1059.001](https://attack.mitre.org/techniques/T1059/001/) tag identifies the behavior to investigate.
+3. **Review the timeline.** The [correlation engine](agent/engines/correlation_engine.py) can link a browser warning to a process alert or a burst of high-entropy file writes on the same device within 15 minutes. Check the process ancestry: timing alone cannot show that the site launched PowerShell.
+4. **Document the investigation.** In **Alerts and Events**, open the finding, select **Investigating**, add a note and choose **Save Assessment**. Select **View evidence path** to inspect the audit record.
+
+## How it works
+
+```mermaid
+flowchart TD
+    Browser["Chrome or Edge extension"] -->|Native Messaging| Host["Browser host"]
+    Host -->|Named pipe| Agent("CryptoVeilAgent service")
+    Sensors["Process, file and network sensors"] --> Agent
+    Tray["Tray companion"] -->|Clipboard hash and timing| Agent
+    Agent --> Live["Live events and SQLite replay"]
+    Agent --> Audit["Hash chain and signed checkpoints"]
+    Live --> UI["WebView2 dashboard"]
+    Audit --> UI
+    Audit --> Copy["Reference copy"]
+    style Agent fill:#103354,stroke:#26a8c2,color:#ffffff,stroke-width:2px
+    style Audit fill:#e5f7f4,stroke:#188678,color:#0d4740
 ```
-Browser Extension (Chromium MV3: Chrome, Edge, Brave)
-        ↓  (Authenticated Local Bridge Token: 127.0.0.1:8765)
-FastAPI Local Agent & Async Event Broker (Pub/Sub)
-        ↓
-Endpoint Sensors & Detection Engines
-  ├── Process Watcher & Anti-Forensic Detector
-  ├── Shannon Entropy Burst Watchdog (Ransomware >7.0 bits/byte)
-  ├── Native Win32 Clipboard Watcher (SHA-256 Clipper Detection)
-  ├── Network Engine (C2 Periodic Beaconing CoV < 0.15 + DGA Classifier)
-  └── MITRE ATT&CK DSL Rule Engine
-        ↓
-Cross-Boundary Temporal Correlation Engine
-  └── Connects Browser Navigation → Dropped Downloads → Process Execution → Entropy Bursts
-        ↓
-Desktop SOC Dashboard (8 Sections + Safe Demo Mode)
-  ├── A. Overview & Multi-Device Health Strip
-  ├── B. Workstation Device Inventory & Dynamic Offline Detection (>60s)
-  ├── C. Browser Security & Shadow AI Service Governance
-  ├── D. Endpoint Security & D3.js Process Lineage Graph
-  ├── E. Alerts, Real-Time Stream & Correlated Incident Timelines
-  ├── F. Tamper-Evident Forensics & Perceptual Diff Lab
-  ├── G. Daily SOC Reports (PDF, CSV, JSON Export)
-  ├── H. Settings, RBAC Operator Roles, SIEM Export & Host Containment
-  └── Safe Demonstration Suite (Contained Latency Benchmarking)
-        ↓
-Tamper-Evident Forensics & Off-Host Preservation
-  ├── SHA-256 Hash Chaining
-  ├── RFC 6962 Domain-Separated Merkle Trees & Inclusion Proofs
-  ├── Ed25519 Asymmetric Digital Signatures
-  ├── Date-Wise Evidence Sealing & Inter-Day Links (prev_day_seal_hash)
-  └── Off-Host Evidence Preservation (Local Demo Backup vs Remote Webhook / UNC Share)
-```
 
----
+The [Python service](agent/core/service_runtime.py) monitors the workstation in the background. The [Manifest V3 extension](extension/background.js) connects through a [native browser host](native_hosts/CryptoVeilBrowserHost/Program.cs). The [C# desktop app](native_hosts/CryptoVeilDesktop/Program.cs) receives updates over a Windows named pipe and requests missed events after reconnecting. The installed app needs no local web server.
 
-## Key Features
+## Dashboard
 
-1. **Manifest V3 Browser Extension**:
-   - Real-time website risk assessment with HTTPS encryption verification, suspicious top-level domain checks, and typosquat detection.
-   - Non-intrusive in-page security overlay card rendered inside an isolated Shadow DOM (`cryptoveil-risk-overlay-host`), respecting user display policies (`Medium & High Risk Sites Only`, `Every Supported Website`, `Extension Popup Only`).
-   - Shadow AI service governance classifying requests into `Approved`, `Review Required`, or `Not Approved`.
-   - Sensitive field obfuscation & DOM masking; zero storage of full clipboard text, passwords, or AI chat prompts.
-   - Dynamic user profile and signed-in email discovery across Google Chrome, Microsoft Edge, and Brave.
+| Dashboard section | What to look for |
+| --- | --- |
+| **Overview** | Investigations that need attention, monitoring gaps and the latest sync. |
+| **Browser Security** | Paired account, website risk, possible use of AI services (Shadow AI), and the `Secure`, `HttpOnly` and `SameSite` cookie attributes. |
+| **Endpoint Security** | Process ancestry, file changes, rapid clipboard replacements and network connection patterns. |
+| **Alerts and Events** | Search by filename or event ID. Filter by time, severity, source or status. |
+| **Forensic Evidence** | Inspect a record, follow its [Merkle path](dashboard/js/merklePath.js) and compare daily seals. |
+| **Reports** | Export a [daily report](agent/reports/report_generator.py) as PDF, CSV or JSON. Check the UTC cutoff and separate validation counts. |
+| **Settings & Health** | Adjust monitored directories and exclusions, review sensor diagnostics and configure a reference destination. |
 
-2. **Authenticated Local Bridge & Multi-Device Inventory**:
-   - Cryptographically secure 256-bit bridge token (`data/bridge_token.json`) with restricted Windows file permissions (`0o600`).
-   - Token-based handshake protecting WebSocket (`/ws/extension`) and REST endpoints from rogue local processes or untrusted web pages.
-   - Workstation inventory managing local and enrolled remote endpoints (`data/devices.json`), heartbeats, and dynamic offline status calculation (>60 seconds).
-   - On-demand bridge token rotation with client re-pairing enforcement.
+## Build and install
 
-3. **Multi-Sensor Endpoint Detection**:
-   - **Process Watcher**: Spawning and termination telemetry, parent-child lineage tracking, and anti-forensic detection (`wevtutil cl`).
-   - **Shannon Entropy Burst Sensor**: Rapid file modification analysis flagging high-entropy writes (>7.0 bits/byte) matching ransomware behavior.
-   - **Native Win32 Clipboard Watcher**: Event-driven `AddClipboardFormatListener` capturing rapid address swaps (<50ms) matching crypto clippers while storing only SHA-256 hashes (never raw passwords or sensitive text).
-   - **Network Anomaly Engine**: Statistical C2 periodic beaconing analysis (Coefficient of Variation < 0.15) and Shannon character entropy DGA classifiers.
-   - **MITRE ATT&CK DSL Engine**: Human-readable JSON detection rules mapped to ATT&CK techniques (T1055.012, T1059.001, T1047, T1218, T1036, T1070, T1486).
+Already have `CryptoVeilSetup.exe`? Skip to step 3. To build from source, choose **Code → Download ZIP** and extract it, or clone this repository. The older `agent/server` HTTP code is [excluded from the Windows build](packaging/CryptoVeilAgent.spec).
 
-4. **Cross-Boundary Temporal Correlation & Incident Management**:
-   - Multi-stage attack progression correlation connecting browser downloads, process execution, and anomaly bursts into unified incident timelines.
-   - Clear event distinction: strictly distinguishes between observed events, suspicious indicators, confirmed incidents, and executed response actions.
-   - Full lifecycle management (`New` → `Investigating` → `Resolved`), analyst assignment, notes threads, and immutable audit logs (`data/incidents.json`, `data/incident_audit.jsonl`).
+1. **Prepare Windows x64.** Use 64-bit Python (3.11 or 3.12 recommended), [.NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) with `csc.exe`, the [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads). Open the folder that contains [requirements.txt](requirements.txt) and `packaging`.
 
-5. **Tamper-Evident Forensic Evidence**:
-   - Sequential SHA-256 hash chaining: $H_n = \text{SHA-256}(\text{canonical}(E_n) \parallel H_{n-1})$.
-   - Domain-separated Merkle trees (RFC 6962: `0x00` leaf prefix, `0x01` internal node prefix).
-   - Asymmetric Ed25519 digital signatures on checkpoints and seals.
-   - **Date-Wise Evidence Sealing**: Daily evidence batches sealed into immutable records cryptographically linked to the previous calendar day via `prev_day_seal_hash`.
-   - **Off-Host Evidence Preservation**: Clear separation between `LOCAL_BACKUP` (local demonstration mirror) and genuine off-host destinations (`REMOTE_WEBHOOK` HTTPS SIEM / `NETWORK_SHARE` UNC storage).
-   - **Tampering & Clean-Up Demo**: Demonstrates live detection of modified evidence records and anti-forensic log deletion with side-by-side perceptual diff comparison and 1-click restoration.
+   The runtime and SDK are separate. Download the stable [WebView2 SDK package](https://www.nuget.org/packages/Microsoft.Web.WebView2), extract the `.nupkg` as a ZIP and create `native_hosts\bin`. Copy these three files into it:
 
-6. **Desktop SOC Dashboard (8 Functional Sections + Safe Demo Mode)**:
-   - **Overview**: System posture, multi-device metrics strip, agent bridge health, extension status, mini-topology map, and important recent alerts.
-   - **Devices**: Workstation inventory table, dynamic offline status, sensor health breakdown, and enrollment modal.
-   - **Browser Security**: Profile discovery, 1-click launch, Shadow AI activity, and risk assessment alerts.
-   - **Endpoint Security**: Interactive D3.js process lineage graph, node inspector, MITRE technique matrix, and sensor telemetry.
-   - **Alerts & Incidents**: Real-time asynchronous event stream with device filtering, severity/source/simulation filters, search, and JSON modal inspection.
-   - **Forensic Evidence**: Pipeline visualizer, active Merkle root display, daily seals timeline, RFC 6962 inclusion proof verifier, and perceptual tamper lab.
-   - **Reports**: Daily SOC report viewer with working PDF, CSV, and JSON downloads.
-   - **Settings & Health**: Configurable thresholds, bridge pairing tokens, destination modes with connection testing, organization domain policies, Shadow AI governance, SIEM export, host containment, and RBAC administration.
-   - **Safe Demonstration Mode**: Contained, non-destructive test suite for 8 distinct threat types with real-time detection latency benchmarking.
+   | SDK folder | Files to copy |
+   | --- | --- |
+   | `lib\net462` | `Microsoft.Web.WebView2.Core.dll` and `Microsoft.Web.WebView2.WinForms.dll` |
+   | `runtimes\win-x64\native` | `WebView2Loader.dll` |
 
-7. **Security Tool Integration & Endpoint Response**:
-   - Standard event export in ArcSight Common Event Format (CEF:0), structured RFC 5424 Syslog, and normalized JSON proof bundles.
-   - Host network containment and reversal using Windows Advanced Firewall (`netsh advfirewall`) with mandatory analyst justification and audit trail.
+2. **Build from the repository root** in PowerShell. The [build script](packaging/build_release.ps1) uses the active Python environment and recreates the staging and release folders.
 
-8. **Role-Based Access Control (RBAC)**:
-   - Three operational roles: `Administrator`, `Security Analyst`, and `Read-Only User`.
-   - PBKDF2-HMAC-SHA256 password security, 256-bit session tokens, dynamic UI control gating, and immutable administrative audit logs (`data/admin_audit.jsonl`).
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt pywin32 pyinstaller
+   powershell -NoProfile -File .\packaging\build_release.ps1 -BuildInstaller
+   ```
 
----
+3. **Install and sign in.** Run the installer as administrator. A local build writes it to `build\release\CryptoVeilSetup.exe`. Open **Start → CryptoVeil**. Select **Enroll Admin** on first launch, or **Sign In** on an existing installation.
 
-## Quick Start on Windows
+## Pair a browser
 
-### 1-Click Launch (Recommended)
-Double-click `start.bat` or run:
+1. Go to **Browser Security → Extension Setup** and select Chrome or Edge.
+2. Open `chrome://extensions` or `edge://extensions` in the browser profile you want to monitor. Enable **Developer mode**, select **Load unpacked**, and choose the installed extension folder shown by the app. The default is `C:\Program Files\CryptoVeil\extension`.
+3. In CryptoVeil, select **Generate Pairing Challenge**. Within **120 seconds**, enter both the **Challenge ID** and the full **One-Time Code** in the extension popup. Select **Confirm**.
+4. Check that **Current bridge** and the popup show **Connected**, the same masked account and the same pairing reference.
+
+Browser events are scoped to the active pairing. Users with device access can review endpoint events before pairing.
+
+**Data handling:** The [extension](extension/manifest.json) requests site and cookie access. Its audits report cookie attributes without cookie values. The tray companion sends clipboard hashes and timing. Event records can include domains, file paths and command lines.
+
+## Verify live events
+
+Check the installed service and files from PowerShell:
+
 ```powershell
-.\start.bat
-```
-The script will configure Python virtual environments, install dependencies, create a desktop shortcut, and launch the native desktop application.
-
-### Manual Launch
-```powershell
-cd cryptoveil_v2
-python -m venv .venv
-.\.venv\Scripts\activate
-pip install -r requirements.txt
-python desktop_app.py
+Get-Service -Name CryptoVeilAgent
+powershell -NoProfile -File "$env:ProgramFiles\CryptoVeil\verify_installation.ps1"
 ```
 
-### Browser Extension Pairing
-1. In Chrome or Edge, navigate to `chrome://extensions` or `edge://extensions`.
-2. Toggle **Developer mode** on.
-3. Click **Load unpacked** and select the `extension/` directory.
-4. Click the CryptoVeil icon in the browser toolbar to verify pairing. If required, copy the bridge token from the dashboard's **Settings & Health** tab and click **Pair Token**.
+The service should show `Running`. Review the [installation checker](packaging/verify_installation.ps1) output for missing files or browser host registrations. Then confirm that events reach the dashboard:
 
----
+| Action | Expected observation |
+| --- | --- |
+| Save `cv-check.txt` in the default watched folder, `C:\ProgramData\CryptoVeil\watch`. | Search **Alerts and Events → All events** for the filename. A routine save should appear as an observation, even when there are no alerts. |
+| Close the dashboard window, save `cv-background.txt` in the same folder, then reopen CryptoVeil. | Find the second file with its original event time. Closing the window keeps the tray companion running. |
+| Visit `https://example.org/` in the paired browser. | Check **Browser Security → Browser Events** for `example.org` and compare the site assessment with the popup. |
 
-## Safe Demonstration Suite
+For missing files, check **Settings & Health → Sensor Configuration → Monitored Directories** and the exclusion list. For other gaps, use **Settings & Health → System Diagnostics**. Clipboard monitoring requires a signed-in tray session. Windows permissions can limit network visibility.
 
-All demonstration triggers are completely contained and non-destructive. Demonstration events are tagged with `[SIMULATED]` and include clear detection rationales:
+## Verify the evidence
 
-```bash
-# Ransomware entropy burst
-POST /api/simulations/run/sim_ransomware_burst
+Select a file event and open **View evidence path**. Its **record hash** covers the event, sequence number and previous record hash. It is not a checksum of the file's contents.
 
-# Clipboard clipper swap
-POST /api/simulations/run/sim_clipboard_hijack
+- **Record and link:** CryptoVeil recomputes the SHA-256 record hash and checks its link to the previous record.
+- **Inclusion and signature:** By default, a batch of 25 records forms a [Merkle tree](agent/forensics/merkle_tree.py). The service signs the root with Ed25519. **Awaiting checkpoint** means the record is stored but its batch has not been signed yet. Once sealed, select **Verify proof** and check inclusion, signature and signer trust separately.
+- **Daily seal:** The [audit logger](agent/forensics/audit_logger.py) links each UTC day’s seal to the preceding seal. Select **Verify Daily Seals** to check those links.
 
-# Anti-forensic indicator removal
-POST /api/simulations/run/sim_anti_forensic
+For a copy outside the workstation, configure a protected network share or HTTPS destination under **Settings & Health → Evidence Storage & Reference Copy Destination**. The default backup is local. A webhook status of **Sent** means the endpoint accepted the request. It does not verify the stored copy.
 
-# MITRE process hollowing
-POST /api/simulations/run/sim_mitre_hollowing
+Integrity checks describe the stored records. They cannot establish that every event was captured or that a flagged action was malicious.
 
-# C2 periodic beacon
-POST /api/simulations/run/sim_c2_beacon
+## Project status
 
-# DGA domain query
-POST /api/simulations/run/sim_dga_detection
-
-# Phishing domain threat
-POST /api/simulations/run/sim_browser_threat
-
-# Shadow AI API exfiltration
-POST /api/simulations/run/sim_shadow_ai
-
-# Execute all simulations
-POST /api/simulations/run/sim_all
-```
-
----
-
-## Technical & Operational Scope
-
-- **User-Mode Telemetry Boundaries**: Process lifecycle and network metadata rely on user-mode polling (`psutil`) without kernel drivers or deep packet inspection; clipboard transitions store SHA-256 hashes only.
-- **Findings as Investigation Signals**: Behavioral rules (MITRE ATT&CK patterns, Shannon entropy, write bursts, hostname heuristics, timing CoV) record both reasons and known limits rather than proof of compromise.
-- **Reference Copy Independence**: Daily evidence summaries can be compared with independently protected reference copies (external HTTPS webhook or UNC share); a directory on the monitored host alone does not provide such independence.
+The [v2.0.2 engineering notes](docs/BACKEND_PROGRESS.md) report 11 passing automated suites against the staged build. Verification of the installed application on Windows is **pending**. The [continuity check](packaging/run_continuity_check.py) runs in an isolated environment. Use the [live checks](#verify-live-events) above to assess your installation.
